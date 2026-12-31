@@ -323,7 +323,7 @@ $$('.audio').forEach(function(box){var id=box.dataset.aid,a=$('audio',box),bP=$(
  var last=0,tried=false,inited=false;
  a.src=box.dataset.src;
  a.addEventListener('error',function(){if(!tried&&box.dataset.alt&&box.dataset.alt!==box.dataset.src){tried=true;a.src=box.dataset.alt;return}
-  note.innerHTML='⚠ The audio could not be loaded. <a target="_blank" rel="noopener" href="'+box.dataset.view+'">Open the track in Drive</a> or use the link your teacher shared on Google Classroom. (Ask your teacher to share the file as “Anyone with the link”.)'});
+  var fid=(/\/d\/([^\/]+)/.exec(box.dataset.view||'')||[])[1];if(fid&&!$('iframe',box)){a.style.display='none';$('.actl',box).style.display='none';chip.textContent='DRIVE PLAYER';var fr=document.createElement('iframe');fr.src='https://drive.google.com/file/d/'+fid+'/preview';fr.style.cssText='width:100%;height:90px;border:0;border-radius:10px';fr.allow='autoplay';note.parentNode.insertBefore(fr,note);var d0=rec();d0.done=true;save()}note.textContent='Press play in the player above. No sound? Check the volume and use Chrome or Safari, not the browser inside Zalo or Facebook.'});
  function rec(){var d=S.data.aud||(S.data.aud={});return d[id]||(d[id]={pos:0,done:false})}
  function secEl(){return box.closest('.sec')}
  function review(){if(S.reg==='no')return true;if(S.role==='teacher'||S.role==='admin')return true;if(box.dataset.mode==='free')return true;var sid=secEl().dataset.sec;return secState(sid).attempts.length>0&&rec().done}
@@ -334,7 +334,7 @@ $$('.audio').forEach(function(box){var id=box.dataset.aid,a=$('audio',box),bP=$(
    note.textContent=st.perfect?'Perfect score — well done! Use the player freely to review.':'Replay as many times as you need: rewind, slow down, and fix the red answers until you reach 100%.'}}
  box.__ui=ui;players[id]=box;
  a.addEventListener('loadedmetadata',function(){if(!inited){inited=true;var d=rec();if(!review()&&d.pos>0&&!d.done){a.currentTime=d.pos;last=d.pos}}tm.textContent=fmtT(a.currentTime)+' / '+fmtT(a.duration)});
- bP.addEventListener('click',function(){if(a.paused){a.play().catch(function(){});bP.textContent='⏸'}else{a.pause();bP.textContent='▶'}});
+ bP.addEventListener('click',function(){if(a.paused){bP.textContent='⏸';a.play().catch(function(e){bP.textContent='▶';if(e&&e.name==='NotAllowedError')note.textContent='Press ▶ once more to start the audio.'})}else{a.pause();bP.textContent='▶'}});
  bB.addEventListener('click',function(){if(review())a.currentTime=Math.max(0,a.currentTime-5)});
  sp.addEventListener('change',function(){if(review())a.playbackRate=+sp.value;else{sp.value='1';a.playbackRate=1}});
  sk.addEventListener('input',function(){if(!review()){sk.value=Math.round(last/(a.duration||1)*1000);return}if(a.duration)a.currentTime=sk.value/1000*a.duration});
